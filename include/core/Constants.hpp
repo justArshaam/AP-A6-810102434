@@ -67,6 +67,17 @@ namespace Constants
     inline constexpr const char *ARG_INVITATION = "invitation";
     inline constexpr const char *ARG_CUP = "cup";
 
+    inline constexpr const char *STRATEGY_ROCK_N_ROLL = "ROCK_N_ROLL";
+    inline constexpr const char *STRATEGY_ALWAYS_ROCK = "ALWAYS_ROCK";
+    inline constexpr const char *STRATEGY_ALWAYS_PAPER = "ALWAYS_PAPER";
+    inline constexpr const char *STRATEGY_ALWAYS_SCISSORS = "ALWAYS_SCISSORS";
+    inline constexpr const char *STRATEGY_COUNTER = "COUNTER";
+    inline constexpr const char *STRATEGY_CUSTOM = "CUSTOM";
+
+    inline constexpr char MOVE_CHAR_ROCK = 'R';
+    inline constexpr char MOVE_CHAR_PAPER = 'P';
+    inline constexpr char MOVE_CHAR_SCISSORS = 'S';
+
 }
 
 #endif
