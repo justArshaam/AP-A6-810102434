@@ -43,6 +43,44 @@ void UTournamentSystem::logout()
     current_user_ = nullptr;
 }
 
+void UTournamentSystem::create_tournament(
+    const std::string &name,
+    bool has_football,
+    bool has_rps)
+{
+    ensure_admin();
+
+    if (!has_football && !has_rps)
+    {
+        throw BadRequestException();
+    }
+
+    if (tournament_names_.find(name) != tournament_names_.end())
+    {
+        throw BadRequestException();
+    }
+
+    int tournament_id = id_generator_.next();
+    auto tournament = std::make_unique<Tournament>(tournament_id, name);
+
+    if (has_football)
+    {
+        int cup_id = id_generator_.next();
+        Cup *cup = tournament->add_football_cup(cup_id);
+        cups_by_id_[cup_id] = cup;
+    }
+
+    if (has_rps)
+    {
+        int cup_id = id_generator_.next();
+        Cup *cup = tournament->add_rps_cup(cup_id);
+        cups_by_id_[cup_id] = cup;
+    }
+
+    tournament_names_.insert(name);
+    tournaments_.emplace(tournament_id, std::move(tournament));
+}
+
 void UTournamentSystem::ensure_logged_in() const
 {
     if (current_user_ == nullptr)
@@ -75,4 +113,44 @@ void UTournamentSystem::ensure_player() const
     {
         throw PermissionDeniedException();
     }
+}
+
+Tournament &UTournamentSystem::find_tournament(int tournament_id)
+{
+    auto it = tournaments_.find(tournament_id);
+    if (it == tournaments_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+const Tournament &UTournamentSystem::find_tournament(int tournament_id) const
+{
+    auto it = tournaments_.find(tournament_id);
+    if (it == tournaments_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+Cup &UTournamentSystem::find_cup(int cup_id)
+{
+    auto it = cups_by_id_.find(cup_id);
+    if (it == cups_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+const Cup &UTournamentSystem::find_cup(int cup_id) const
+{
+    auto it = cups_by_id_.find(cup_id);
+    if (it == cups_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
 }

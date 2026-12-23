@@ -49,9 +49,13 @@ namespace Constants
 
     inline constexpr const char *CMD_LOGIN = "login";
     inline constexpr const char *CMD_LOGOUT = "logout";
+    inline constexpr const char *CMD_CREATE_TOURNAMENT = "create_tournament";
 
     inline constexpr const char *ARG_USERNAME = "username";
     inline constexpr const char *ARG_PASSWORD = "password";
+    inline constexpr const char *ARG_NAME = "name";
+    inline constexpr const char *ARG_FOOTBALL = "football";
+    inline constexpr const char *ARG_RPS = "rps";
 
 }
 

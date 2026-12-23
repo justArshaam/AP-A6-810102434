@@ -12,8 +12,12 @@ CommandHandler::CommandHandler(UTournamentSystem &system)
 
 void CommandHandler::register_commands()
 {
-    handlers_[{Constants::METHOD_POST, Constants::CMD_LOGIN}] = &CommandHandler::handle_login;
-    handlers_[{Constants::METHOD_POST, Constants::CMD_LOGOUT}] = &CommandHandler::handle_logout;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_LOGIN}] =
+        &CommandHandler::handle_login;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_LOGOUT}] =
+        &CommandHandler::handle_logout;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_CREATE_TOURNAMENT}] =
+        &CommandHandler::handle_create_tournament;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -54,5 +58,14 @@ std::string CommandHandler::handle_logout(const CommandRequest &request)
 {
     (void)request;
     system_.logout();
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_create_tournament(const CommandRequest &request)
+{
+    const std::string &name = request.require_arg(Constants::ARG_NAME);
+    bool has_football = request.require_binary_flag(Constants::ARG_FOOTBALL);
+    bool has_rps = request.require_binary_flag(Constants::ARG_RPS);
+    system_.create_tournament(name, has_football, has_rps);
     return Constants::RESP_OK;
 }
