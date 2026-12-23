@@ -50,12 +50,20 @@ namespace Constants
     inline constexpr const char *CMD_LOGIN = "login";
     inline constexpr const char *CMD_LOGOUT = "logout";
     inline constexpr const char *CMD_CREATE_TOURNAMENT = "create_tournament";
+    inline constexpr const char *CMD_CREATE_TEAM = "create_team";
+    inline constexpr const char *CMD_INVITE = "invite";
+    inline constexpr const char *CMD_ACCEPT_INVITATION = "accept_invitation";
+    inline constexpr const char *CMD_REJECT_INVITATION = "reject_invitation";
 
     inline constexpr const char *ARG_USERNAME = "username";
     inline constexpr const char *ARG_PASSWORD = "password";
     inline constexpr const char *ARG_NAME = "name";
     inline constexpr const char *ARG_FOOTBALL = "football";
     inline constexpr const char *ARG_RPS = "rps";
+    inline constexpr const char *ARG_TOURNAMENT = "tournament";
+    inline constexpr const char *ARG_TEAM = "team";
+    inline constexpr const char *ARG_USER = "user";
+    inline constexpr const char *ARG_INVITATION = "invitation";
 
 }
 

@@ -18,6 +18,14 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_logout;
     handlers_[{Constants::METHOD_POST, Constants::CMD_CREATE_TOURNAMENT}] =
         &CommandHandler::handle_create_tournament;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_CREATE_TEAM}] =
+        &CommandHandler::handle_create_team;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_INVITE}] =
+        &CommandHandler::handle_invite;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_ACCEPT_INVITATION}] =
+        &CommandHandler::handle_accept_invitation;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_REJECT_INVITATION}] =
+        &CommandHandler::handle_reject_invitation;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -67,5 +75,35 @@ std::string CommandHandler::handle_create_tournament(const CommandRequest &reque
     bool has_football = request.require_binary_flag(Constants::ARG_FOOTBALL);
     bool has_rps = request.require_binary_flag(Constants::ARG_RPS);
     system_.create_tournament(name, has_football, has_rps);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_create_team(const CommandRequest &request)
+{
+    int tournament_id = request.require_positive_int(Constants::ARG_TOURNAMENT);
+    const std::string &name = request.require_arg(Constants::ARG_NAME);
+    system_.create_team(tournament_id, name);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_invite(const CommandRequest &request)
+{
+    int team_id = request.require_positive_int(Constants::ARG_TEAM);
+    const std::string &username = request.require_arg(Constants::ARG_USER);
+    system_.invite(team_id, username);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_accept_invitation(const CommandRequest &request)
+{
+    int invitation_id = request.require_positive_int(Constants::ARG_INVITATION);
+    system_.accept_invitation(invitation_id);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_reject_invitation(const CommandRequest &request)
+{
+    int invitation_id = request.require_positive_int(Constants::ARG_INVITATION);
+    system_.reject_invitation(invitation_id);
     return Constants::RESP_OK;
 }

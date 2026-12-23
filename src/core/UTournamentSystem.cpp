@@ -23,18 +23,13 @@ void UTournamentSystem::login(const std::string &username, const std::string &pa
 {
     ensure_logged_out();
 
-    auto it = users_.find(username);
-    if (it == users_.end())
-    {
-        throw NotFoundException();
-    }
-
-    if (!it->second.verify_password(password))
+    const User &user = find_user(username);
+    if (!user.verify_password(password))
     {
         throw PermissionDeniedException();
     }
 
-    current_user_ = &it->second;
+    current_user_ = &user;
 }
 
 void UTournamentSystem::logout()
@@ -81,6 +76,107 @@ void UTournamentSystem::create_tournament(
     tournaments_.emplace(tournament_id, std::move(tournament));
 }
 
+void UTournamentSystem::create_team(int tournament_id, const std::string &name)
+{
+    ensure_player();
+
+    Tournament &tournament = find_tournament(tournament_id);
+
+    if (tournament.get_state() != TournamentState::REGISTRATION ||
+        !tournament.has_football_cup() ||
+        tournament.has_team_name(name))
+    {
+        throw BadRequestException();
+    }
+
+    int team_id = id_generator_.next();
+    Team *team = tournament.add_team(team_id, name, current_user_->get_username());
+    teams_by_id_[team_id] = team;
+}
+
+void UTournamentSystem::invite(int team_id, const std::string &target_username)
+{
+    ensure_player();
+
+    Team &team = find_team(team_id);
+    const User &target = find_user(target_username);
+
+    if (!team.is_captain(current_user_->get_username()))
+    {
+        throw PermissionDeniedException();
+    }
+
+    Tournament &tournament = find_tournament(team.get_tournament_id());
+
+    if (tournament.get_state() != TournamentState::REGISTRATION ||
+        !tournament.has_football_cup() ||
+        team.is_full() ||
+        target.is_admin() ||
+        team.is_captain(target_username) ||
+        tournament.has_player_in_any_team(target_username) ||
+        tournament.has_pending_invitation(team_id, target_username))
+    {
+        throw BadRequestException();
+    }
+
+    int invitation_id = id_generator_.next();
+    Invitation *invitation = tournament.add_invitation(invitation_id, team_id, target_username);
+    invitations_by_id_[invitation_id] = invitation;
+}
+
+void UTournamentSystem::accept_invitation(int invitation_id)
+{
+    ensure_player();
+
+    Invitation &invitation = find_invitation(invitation_id);
+
+    if (invitation.get_receiver() != current_user_->get_username())
+    {
+        throw PermissionDeniedException();
+    }
+
+    Tournament &tournament = find_tournament(invitation.get_tournament_id());
+    Team &team = find_team(invitation.get_team_id());
+
+    if (!invitation.is_pending() ||
+        tournament.get_state() != TournamentState::REGISTRATION ||
+        team.is_full() ||
+        tournament.has_player_in_any_team(current_user_->get_username()))
+    {
+        throw BadRequestException();
+    }
+
+    team.add_member(current_user_->get_username());
+    invitation.accept();
+    tournament.reject_other_pending_invitations_for_player(
+        current_user_->get_username(),
+        invitation_id);
+
+    if (team.is_full())
+    {
+        tournament.reject_pending_invitations_for_team(team.get_id());
+    }
+}
+
+void UTournamentSystem::reject_invitation(int invitation_id)
+{
+    ensure_player();
+
+    Invitation &invitation = find_invitation(invitation_id);
+
+    if (invitation.get_receiver() != current_user_->get_username())
+    {
+        throw PermissionDeniedException();
+    }
+
+    if (!invitation.is_pending())
+    {
+        throw BadRequestException();
+    }
+
+    invitation.reject();
+}
+
 void UTournamentSystem::ensure_logged_in() const
 {
     if (current_user_ == nullptr)
@@ -113,6 +209,16 @@ void UTournamentSystem::ensure_player() const
     {
         throw PermissionDeniedException();
     }
+}
+
+const User &UTournamentSystem::find_user(const std::string &username) const
+{
+    auto it = users_.find(username);
+    if (it == users_.end())
+    {
+        throw NotFoundException();
+    }
+    return it->second;
 }
 
 Tournament &UTournamentSystem::find_tournament(int tournament_id)
@@ -149,6 +255,36 @@ const Cup &UTournamentSystem::find_cup(int cup_id) const
 {
     auto it = cups_by_id_.find(cup_id);
     if (it == cups_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+Team &UTournamentSystem::find_team(int team_id)
+{
+    auto it = teams_by_id_.find(team_id);
+    if (it == teams_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+const Team &UTournamentSystem::find_team(int team_id) const
+{
+    auto it = teams_by_id_.find(team_id);
+    if (it == teams_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+Invitation &UTournamentSystem::find_invitation(int invitation_id)
+{
+    auto it = invitations_by_id_.find(invitation_id);
+    if (it == invitations_by_id_.end())
     {
         throw NotFoundException();
     }
