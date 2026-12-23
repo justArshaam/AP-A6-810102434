@@ -1,6 +1,7 @@
 #include "core/UTournamentSystem.hpp"
 
 #include <utility>
+#include <vector>
 
 #include "exceptions/Exceptions.hpp"
 
@@ -74,6 +75,32 @@ void UTournamentSystem::create_tournament(
 
     tournament_names_.insert(name);
     tournaments_.emplace(tournament_id, std::move(tournament));
+}
+
+void UTournamentSystem::start_tournament(int tournament_id)
+{
+    ensure_admin();
+
+    Tournament &tournament = find_tournament(tournament_id);
+
+    if (tournament.get_state() != TournamentState::REGISTRATION)
+    {
+        throw BadRequestException();
+    }
+
+    tournament.set_state(TournamentState::RUNNING);
+    tournament.reject_all_pending_invitations();
+
+    for (const auto &cup : tournament.get_cups())
+    {
+        std::vector<Match *> created = cup->start(id_generator_, users_);
+        for (Match *match : created)
+        {
+            matches_by_id_[match->get_id()] = match;
+        }
+    }
+
+    tournament.update_finished_state();
 }
 
 void UTournamentSystem::create_team(int tournament_id, const std::string &name)
@@ -342,6 +369,26 @@ Invitation &UTournamentSystem::find_invitation(int invitation_id)
 {
     auto it = invitations_by_id_.find(invitation_id);
     if (it == invitations_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+Match &UTournamentSystem::find_match(int match_id)
+{
+    auto it = matches_by_id_.find(match_id);
+    if (it == matches_by_id_.end())
+    {
+        throw NotFoundException();
+    }
+    return *(it->second);
+}
+
+const Match &UTournamentSystem::find_match(int match_id) const
+{
+    auto it = matches_by_id_.find(match_id);
+    if (it == matches_by_id_.end())
     {
         throw NotFoundException();
     }

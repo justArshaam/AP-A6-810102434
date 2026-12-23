@@ -7,6 +7,7 @@ namespace Constants
 {
 
     inline constexpr int INITIAL_ID = 1;
+    inline constexpr int INITIAL_LEVEL = 1;
     inline constexpr std::size_t TEAM_CAPACITY = 3;
     inline constexpr std::size_t STARTERS_COUNT = 2;
     inline constexpr std::size_t MIN_CUP_PARTICIPANTS = 2;
@@ -50,6 +51,7 @@ namespace Constants
     inline constexpr const char *CMD_LOGIN = "login";
     inline constexpr const char *CMD_LOGOUT = "logout";
     inline constexpr const char *CMD_CREATE_TOURNAMENT = "create_tournament";
+    inline constexpr const char *CMD_START_TOURNAMENT = "start_tournament";
     inline constexpr const char *CMD_CREATE_TEAM = "create_team";
     inline constexpr const char *CMD_INVITE = "invite";
     inline constexpr const char *CMD_ACCEPT_INVITATION = "accept_invitation";

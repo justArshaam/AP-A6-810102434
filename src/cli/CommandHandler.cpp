@@ -18,6 +18,8 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_logout;
     handlers_[{Constants::METHOD_POST, Constants::CMD_CREATE_TOURNAMENT}] =
         &CommandHandler::handle_create_tournament;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_START_TOURNAMENT}] =
+        &CommandHandler::handle_start_tournament;
     handlers_[{Constants::METHOD_POST, Constants::CMD_CREATE_TEAM}] =
         &CommandHandler::handle_create_team;
     handlers_[{Constants::METHOD_POST, Constants::CMD_INVITE}] =
@@ -77,6 +79,13 @@ std::string CommandHandler::handle_create_tournament(const CommandRequest &reque
     bool has_football = request.require_binary_flag(Constants::ARG_FOOTBALL);
     bool has_rps = request.require_binary_flag(Constants::ARG_RPS);
     system_.create_tournament(name, has_football, has_rps);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_start_tournament(const CommandRequest &request)
+{
+    int tournament_id = request.require_positive_int(Constants::ARG_TOURNAMENT);
+    system_.start_tournament(tournament_id);
     return Constants::RESP_OK;
 }
 

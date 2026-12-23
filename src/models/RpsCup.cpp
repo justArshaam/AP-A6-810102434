@@ -1,5 +1,11 @@
 #include "models/RpsCup.hpp"
 
+#include <memory>
+#include <utility>
+
+#include "core/Constants.hpp"
+#include "models/RpsMatch.hpp"
+
 RpsCup::RpsCup(int id, int tournament_id)
     : Cup(id, tournament_id) {}
 
@@ -38,4 +44,64 @@ void RpsCup::register_player(const std::string &username)
 const std::vector<std::string> &RpsCup::get_registered_players() const
 {
     return registered_players_;
+}
+
+void RpsCup::set_strategy(const std::string &username, RpsStrategyConfig config)
+{
+    strategies_[username] = std::move(config);
+}
+
+bool RpsCup::is_player_eliminated(const std::string &username) const
+{
+    return eliminated_players_.find(username) != eliminated_players_.end();
+}
+
+void RpsCup::mark_player_eliminated(const std::string &username)
+{
+    eliminated_players_.insert(username);
+}
+
+void RpsCup::trim_participants(std::size_t target_size)
+{
+    while (registered_players_.size() > target_size)
+    {
+        std::string removed = registered_players_.back();
+        registered_players_.pop_back();
+        registered_player_set_.erase(removed);
+        strategies_.erase(removed);
+    }
+}
+
+std::vector<Match *> RpsCup::create_initial_matches(
+    IdGenerator &id_generator,
+    const std::unordered_map<std::string, User> &users)
+{
+    (void)users;
+    std::vector<Match *> created;
+    std::size_t match_count = registered_players_.size() / 2;
+    created.reserve(match_count);
+
+    for (std::size_t i = 0; i < match_count; ++i)
+    {
+        const std::string &left_player = registered_players_[2 * i];
+        const std::string &right_player = registered_players_[2 * i + 1];
+        int left_entry = static_cast<int>(2 * i + 1);
+        int right_entry = static_cast<int>(2 * i + 2);
+        int match_id = id_generator.next();
+
+        auto match = std::make_unique<RpsMatch>(
+            match_id,
+            get_id(),
+            get_tournament_id(),
+            Constants::INITIAL_LEVEL,
+            static_cast<int>(i + 1),
+            left_player,
+            left_entry,
+            right_player,
+            right_entry,
+            strategies_);
+        created.push_back(add_match(std::move(match)));
+    }
+
+    return created;
 }

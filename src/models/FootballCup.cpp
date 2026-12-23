@@ -1,5 +1,11 @@
 #include "models/FootballCup.hpp"
 
+#include <memory>
+#include <utility>
+
+#include "core/Constants.hpp"
+#include "models/FootballMatch.hpp"
+
 FootballCup::FootballCup(int id, int tournament_id)
     : Cup(id, tournament_id) {}
 
@@ -60,4 +66,52 @@ void FootballCup::register_team(Team *team)
 const std::vector<Team *> &FootballCup::get_registered_teams() const
 {
     return registered_teams_;
+}
+
+void FootballCup::trim_participants(std::size_t target_size)
+{
+    while (registered_teams_.size() > target_size)
+    {
+        Team *removed = registered_teams_.back();
+        registered_teams_.pop_back();
+        registered_team_ids_.erase(removed->get_id());
+        for (const std::string &member : removed->get_members())
+        {
+            registered_players_.erase(member);
+        }
+        removed->set_registered(false);
+    }
+}
+
+std::vector<Match *> FootballCup::create_initial_matches(
+    IdGenerator &id_generator,
+    const std::unordered_map<std::string, User> &users)
+{
+    std::vector<Match *> created;
+    std::size_t match_count = registered_teams_.size() / 2;
+    created.reserve(match_count);
+
+    for (std::size_t i = 0; i < match_count; ++i)
+    {
+        Team *left_team = registered_teams_[2 * i];
+        Team *right_team = registered_teams_[2 * i + 1];
+        int left_entry = static_cast<int>(2 * i + 1);
+        int right_entry = static_cast<int>(2 * i + 2);
+        int match_id = id_generator.next();
+
+        auto match = std::make_unique<FootballMatch>(
+            match_id,
+            get_id(),
+            get_tournament_id(),
+            Constants::INITIAL_LEVEL,
+            static_cast<int>(i + 1),
+            left_team,
+            left_entry,
+            right_team,
+            right_entry,
+            users);
+        created.push_back(add_match(std::move(match)));
+    }
+
+    return created;
 }

@@ -8,7 +8,8 @@ Cup::Cup(int id, int tournament_id)
     : id_(id),
       tournament_id_(tournament_id),
       state_(CupState::PENDING),
-      champion_(std::nullopt) {}
+      champion_(std::nullopt),
+      total_levels_(0) {}
 
 int Cup::get_id() const
 {
@@ -25,6 +26,11 @@ CupState Cup::get_state() const
     return state_;
 }
 
+bool Cup::is_terminal() const
+{
+    return state_ == CupState::FINISHED || state_ == CupState::SKIPPED;
+}
+
 const std::optional<std::string> &Cup::get_champion() const
 {
     return champion_;
@@ -39,6 +45,30 @@ std::string Cup::get_champion_display() const
     return Constants::EMPTY_FIELD;
 }
 
+std::vector<Match *> Cup::start(
+    IdGenerator &id_generator,
+    const std::unordered_map<std::string, User> &users)
+{
+    std::size_t participant_count = get_participant_count();
+    if (participant_count < Constants::MIN_CUP_PARTICIPANTS)
+    {
+        set_state(CupState::SKIPPED);
+        return {};
+    }
+
+    std::size_t bracket_size = largest_power_of_two(participant_count);
+    trim_participants(bracket_size);
+    total_levels_ = compute_total_levels(bracket_size);
+    set_state(CupState::RUNNING);
+
+    return create_initial_matches(id_generator, users);
+}
+
+const std::vector<std::unique_ptr<Match>> &Cup::get_matches() const
+{
+    return matches_;
+}
+
 void Cup::set_state(CupState state)
 {
     state_ = state;
@@ -47,4 +77,48 @@ void Cup::set_state(CupState state)
 void Cup::set_champion(std::string champion)
 {
     champion_ = std::move(champion);
+}
+
+int Cup::get_total_levels() const
+{
+    return total_levels_;
+}
+
+Match *Cup::add_match(std::unique_ptr<Match> match)
+{
+    Match *ptr = match.get();
+    bracket_grid_[{ptr->get_level(), ptr->get_bracket_pos()}] = ptr;
+    matches_.push_back(std::move(match));
+    return ptr;
+}
+
+Match *Cup::find_match_at(int level, int bracket_pos) const
+{
+    auto it = bracket_grid_.find({level, bracket_pos});
+    if (it == bracket_grid_.end())
+    {
+        return nullptr;
+    }
+    return it->second;
+}
+
+std::size_t Cup::largest_power_of_two(std::size_t value)
+{
+    std::size_t power = 1;
+    while (power * 2 <= value)
+    {
+        power *= 2;
+    }
+    return power;
+}
+
+int Cup::compute_total_levels(std::size_t bracket_size)
+{
+    int levels = 0;
+    while (bracket_size > 1)
+    {
+        bracket_size /= 2;
+        ++levels;
+    }
+    return levels;
 }

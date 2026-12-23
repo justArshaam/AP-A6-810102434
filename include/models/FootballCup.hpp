@@ -23,6 +23,12 @@ public:
     void register_team(Team *team);
     const std::vector<Team *> &get_registered_teams() const;
 
+protected:
+    void trim_participants(std::size_t target_size) override;
+    std::vector<Match *> create_initial_matches(
+        IdGenerator &id_generator,
+        const std::unordered_map<std::string, User> &users) override;
+
 private:
     std::vector<Team *> registered_teams_;
     std::unordered_set<int> registered_team_ids_;

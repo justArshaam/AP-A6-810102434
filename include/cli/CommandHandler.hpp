@@ -25,6 +25,7 @@ private:
     std::string handle_login(const CommandRequest &request);
     std::string handle_logout(const CommandRequest &request);
     std::string handle_create_tournament(const CommandRequest &request);
+    std::string handle_start_tournament(const CommandRequest &request);
     std::string handle_create_team(const CommandRequest &request);
     std::string handle_invite(const CommandRequest &request);
     std::string handle_accept_invitation(const CommandRequest &request);

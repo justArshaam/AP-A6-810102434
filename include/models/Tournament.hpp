@@ -23,6 +23,7 @@ public:
     const std::string &get_name() const;
     TournamentState get_state() const;
     void set_state(TournamentState state);
+    void update_finished_state();
 
     Cup *add_football_cup(int cup_id);
     Cup *add_rps_cup(int cup_id);

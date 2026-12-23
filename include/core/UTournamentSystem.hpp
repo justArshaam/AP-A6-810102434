@@ -11,6 +11,7 @@
 #include "core/IdGenerator.hpp"
 #include "models/Cup.hpp"
 #include "models/Invitation.hpp"
+#include "models/Match.hpp"
 #include "models/Team.hpp"
 #include "models/Tournament.hpp"
 #include "models/User.hpp"
@@ -26,6 +27,7 @@ public:
     void login(const std::string &username, const std::string &password);
     void logout();
     void create_tournament(const std::string &name, bool has_football, bool has_rps);
+    void start_tournament(int tournament_id);
     void create_team(int tournament_id, const std::string &name);
     void invite(int team_id, const std::string &target_username);
     void accept_invitation(int invitation_id);
@@ -52,6 +54,8 @@ private:
     Team &find_team(int team_id);
     const Team &find_team(int team_id) const;
     Invitation &find_invitation(int invitation_id);
+    Match &find_match(int match_id);
+    const Match &find_match(int match_id) const;
 
     std::unordered_map<std::string, User> users_;
     const User *current_user_;
@@ -62,6 +66,7 @@ private:
     std::unordered_map<int, Cup *> cups_by_id_;
     std::unordered_map<int, Team *> teams_by_id_;
     std::unordered_map<int, Invitation *> invitations_by_id_;
+    std::unordered_map<int, Match *> matches_by_id_;
 };
 
 #endif

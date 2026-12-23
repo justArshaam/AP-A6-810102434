@@ -31,6 +31,18 @@ void Tournament::set_state(TournamentState state)
     state_ = state;
 }
 
+void Tournament::update_finished_state()
+{
+    for (const auto &cup : cups_)
+    {
+        if (!cup->is_terminal())
+        {
+            return;
+        }
+    }
+    state_ = TournamentState::FINISHED;
+}
+
 Cup *Tournament::add_football_cup(int cup_id)
 {
     auto cup = std::make_unique<FootballCup>(cup_id, id_);
