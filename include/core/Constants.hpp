@@ -41,6 +41,18 @@ namespace Constants
     inline constexpr const char *FLAG_NO = "no";
     inline constexpr const char *EMPTY_FIELD = "-";
 
+    inline constexpr const char *METHOD_GET = "GET";
+    inline constexpr const char *METHOD_POST = "POST";
+    inline constexpr const char *METHOD_PUT = "PUT";
+    inline constexpr const char *METHOD_DELETE = "DELETE";
+    inline constexpr const char *ARGS_DELIMITER = "?";
+
+    inline constexpr const char *CMD_LOGIN = "login";
+    inline constexpr const char *CMD_LOGOUT = "logout";
+
+    inline constexpr const char *ARG_USERNAME = "username";
+    inline constexpr const char *ARG_PASSWORD = "password";
+
 }
 
 #endif
