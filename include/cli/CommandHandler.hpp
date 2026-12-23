@@ -1,0 +1,32 @@
+#ifndef COMMAND_HANDLER_HPP
+#define COMMAND_HANDLER_HPP
+
+#include <map>
+#include <optional>
+#include <string>
+#include <utility>
+
+#include "cli/CommandRequest.hpp"
+#include "core/UTournamentSystem.hpp"
+
+class CommandHandler
+{
+public:
+    explicit CommandHandler(UTournamentSystem &system);
+
+    std::optional<std::string> execute_line(const std::string &line);
+
+private:
+    using HandlerFunc = std::string (CommandHandler::*)(const CommandRequest &);
+    using CommandKey = std::pair<std::string, std::string>;
+
+    void register_commands();
+
+    std::string handle_login(const CommandRequest &request);
+    std::string handle_logout(const CommandRequest &request);
+
+    UTournamentSystem &system_;
+    std::map<CommandKey, HandlerFunc> handlers_;
+};
+
+#endif
