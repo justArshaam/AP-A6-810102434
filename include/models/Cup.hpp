@@ -4,8 +4,15 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "core/Types.hpp"
+
+struct ParticipantInfo
+{
+    int entry_number;
+    std::string name;
+};
 
 class Cup
 {
@@ -21,6 +28,8 @@ public:
 
     virtual GameType get_game_type() const = 0;
     virtual std::size_t get_participant_count() const = 0;
+    virtual bool has_player_registered(const std::string &username) const = 0;
+    virtual std::vector<ParticipantInfo> get_participants_info() const = 0;
 
 protected:
     void set_state(CupState state);

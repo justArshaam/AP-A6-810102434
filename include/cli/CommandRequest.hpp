@@ -20,7 +20,10 @@ public:
     const std::string &require_arg(const std::string &key) const;
     std::optional<std::string> get_optional_arg(const std::string &key) const;
     int require_positive_int(const std::string &key) const;
+    std::optional<int> get_optional_positive_int(const std::string &key) const;
     bool require_binary_flag(const std::string &key) const;
+
+    static std::optional<int> try_parse_positive_int(const std::string &raw);
 
 private:
     std::string method_;

@@ -26,6 +26,8 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_accept_invitation;
     handlers_[{Constants::METHOD_POST, Constants::CMD_REJECT_INVITATION}] =
         &CommandHandler::handle_reject_invitation;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_REGISTER}] =
+        &CommandHandler::handle_register;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -105,5 +107,13 @@ std::string CommandHandler::handle_reject_invitation(const CommandRequest &reque
 {
     int invitation_id = request.require_positive_int(Constants::ARG_INVITATION);
     system_.reject_invitation(invitation_id);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_register(const CommandRequest &request)
+{
+    int cup_id = request.require_positive_int(Constants::ARG_CUP);
+    std::optional<int> team_id = request.get_optional_positive_int(Constants::ARG_TEAM);
+    system_.register_in_cup(cup_id, team_id);
     return Constants::RESP_OK;
 }

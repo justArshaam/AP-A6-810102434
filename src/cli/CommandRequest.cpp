@@ -49,18 +49,17 @@ std::optional<std::string> CommandRequest::get_optional_arg(const std::string &k
     return it->second;
 }
 
-int CommandRequest::require_positive_int(const std::string &key) const
+std::optional<int> CommandRequest::try_parse_positive_int(const std::string &raw)
 {
-    const std::string &raw = require_arg(key);
     if (raw.empty())
     {
-        throw BadRequestException();
+        return std::nullopt;
     }
     for (char ch : raw)
     {
         if (!std::isdigit(static_cast<unsigned char>(ch)))
         {
-            throw BadRequestException();
+            return std::nullopt;
         }
     }
     try
@@ -68,18 +67,39 @@ int CommandRequest::require_positive_int(const std::string &key) const
         int value = std::stoi(raw);
         if (value <= 0)
         {
-            throw BadRequestException();
+            return std::nullopt;
         }
         return value;
     }
     catch (const std::out_of_range &)
     {
-        throw BadRequestException();
+        return std::nullopt;
     }
     catch (const std::invalid_argument &)
     {
+        return std::nullopt;
+    }
+}
+
+int CommandRequest::require_positive_int(const std::string &key) const
+{
+    const std::string &raw = require_arg(key);
+    std::optional<int> parsed = try_parse_positive_int(raw);
+    if (!parsed.has_value())
+    {
         throw BadRequestException();
     }
+    return *parsed;
+}
+
+std::optional<int> CommandRequest::get_optional_positive_int(const std::string &key) const
+{
+    std::optional<std::string> raw = get_optional_arg(key);
+    if (!raw.has_value())
+    {
+        return std::nullopt;
+    }
+    return try_parse_positive_int(*raw);
 }
 
 bool CommandRequest::require_binary_flag(const std::string &key) const

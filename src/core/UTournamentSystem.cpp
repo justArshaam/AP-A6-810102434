@@ -177,6 +177,63 @@ void UTournamentSystem::reject_invitation(int invitation_id)
     invitation.reject();
 }
 
+void UTournamentSystem::register_in_cup(int cup_id, std::optional<int> team_id)
+{
+    ensure_player();
+
+    Cup &cup = find_cup(cup_id);
+    Tournament &tournament = find_tournament(cup.get_tournament_id());
+
+    if (cup.get_game_type() == GameType::FOOTBALL)
+    {
+        register_football_team(tournament, static_cast<FootballCup &>(cup), team_id);
+    }
+    else
+    {
+        register_rps_player(tournament, static_cast<RpsCup &>(cup));
+    }
+}
+
+void UTournamentSystem::register_football_team(
+    Tournament &tournament,
+    FootballCup &cup,
+    std::optional<int> team_id)
+{
+    if (!team_id.has_value())
+    {
+        throw BadRequestException();
+    }
+
+    Team &team = find_team(*team_id);
+
+    if (!team.is_captain(current_user_->get_username()))
+    {
+        throw PermissionDeniedException();
+    }
+
+    if (tournament.get_state() != TournamentState::REGISTRATION ||
+        team.get_tournament_id() != tournament.get_id() ||
+        !team.is_full() ||
+        cup.has_team(team.get_id()) ||
+        cup.has_any_member_registered(team))
+    {
+        throw BadRequestException();
+    }
+
+    cup.register_team(&team);
+}
+
+void UTournamentSystem::register_rps_player(Tournament &tournament, RpsCup &cup)
+{
+    if (tournament.get_state() != TournamentState::REGISTRATION ||
+        cup.has_player_registered(current_user_->get_username()))
+    {
+        throw BadRequestException();
+    }
+
+    cup.register_player(current_user_->get_username());
+}
+
 void UTournamentSystem::ensure_logged_in() const
 {
     if (current_user_ == nullptr)

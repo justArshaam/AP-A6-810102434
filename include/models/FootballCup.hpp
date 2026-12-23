@@ -1,7 +1,12 @@
 #ifndef FOOTBALL_CUP_HPP
 #define FOOTBALL_CUP_HPP
 
+#include <string>
+#include <unordered_set>
+#include <vector>
+
 #include "models/Cup.hpp"
+#include "models/Team.hpp"
 
 class FootballCup : public Cup
 {
@@ -10,6 +15,18 @@ public:
 
     GameType get_game_type() const override;
     std::size_t get_participant_count() const override;
+    bool has_player_registered(const std::string &username) const override;
+    std::vector<ParticipantInfo> get_participants_info() const override;
+
+    bool has_team(int team_id) const;
+    bool has_any_member_registered(const Team &team) const;
+    void register_team(Team *team);
+    const std::vector<Team *> &get_registered_teams() const;
+
+private:
+    std::vector<Team *> registered_teams_;
+    std::unordered_set<int> registered_team_ids_;
+    std::unordered_set<std::string> registered_players_;
 };
 
 #endif

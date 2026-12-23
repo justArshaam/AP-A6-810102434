@@ -3,6 +3,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -29,12 +30,19 @@ public:
     void invite(int team_id, const std::string &target_username);
     void accept_invitation(int invitation_id);
     void reject_invitation(int invitation_id);
+    void register_in_cup(int cup_id, std::optional<int> team_id);
 
 private:
     void ensure_logged_in() const;
     void ensure_logged_out() const;
     void ensure_admin() const;
     void ensure_player() const;
+
+    void register_football_team(
+        Tournament &tournament,
+        FootballCup &cup,
+        std::optional<int> team_id);
+    void register_rps_player(Tournament &tournament, RpsCup &cup);
 
     const User &find_user(const std::string &username) const;
     Tournament &find_tournament(int tournament_id);
