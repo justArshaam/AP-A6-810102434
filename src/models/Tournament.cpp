@@ -95,3 +95,132 @@ std::string Tournament::format_cups() const
     }
     return result;
 }
+
+bool Tournament::has_team_name(const std::string &name) const
+{
+    return team_names_.find(name) != team_names_.end();
+}
+
+bool Tournament::has_player_in_any_team(const std::string &username) const
+{
+    for (const auto &[team_id, team] : teams_)
+    {
+        (void)team_id;
+        if (team->has_member(username))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+Team *Tournament::add_team(
+    int team_id,
+    const std::string &name,
+    const std::string &captain_username)
+{
+    auto team = std::make_unique<Team>(team_id, id_, name, captain_username);
+    Team *ptr = team.get();
+    team_names_.insert(name);
+    teams_.emplace(team_id, std::move(team));
+    return ptr;
+}
+
+Team *Tournament::find_team(int team_id)
+{
+    auto it = teams_.find(team_id);
+    if (it == teams_.end())
+    {
+        return nullptr;
+    }
+    return it->second.get();
+}
+
+const Team *Tournament::find_team(int team_id) const
+{
+    auto it = teams_.find(team_id);
+    if (it == teams_.end())
+    {
+        return nullptr;
+    }
+    return it->second.get();
+}
+
+const std::map<int, std::unique_ptr<Team>> &Tournament::get_teams() const
+{
+    return teams_;
+}
+
+bool Tournament::has_pending_invitation(int team_id, const std::string &username) const
+{
+    for (const auto &[inv_id, inv] : invitations_)
+    {
+        (void)inv_id;
+        if (inv->is_pending() &&
+            inv->get_team_id() == team_id &&
+            inv->get_receiver() == username)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+Invitation *Tournament::add_invitation(
+    int invitation_id,
+    int team_id,
+    const std::string &receiver_username)
+{
+    auto invitation = std::make_unique<Invitation>(
+        invitation_id,
+        id_,
+        team_id,
+        receiver_username);
+    Invitation *ptr = invitation.get();
+    invitations_.emplace(invitation_id, std::move(invitation));
+    return ptr;
+}
+
+const std::map<int, std::unique_ptr<Invitation>> &Tournament::get_invitations() const
+{
+    return invitations_;
+}
+
+void Tournament::reject_other_pending_invitations_for_player(
+    const std::string &username,
+    int excluded_invitation_id)
+{
+    for (auto &[inv_id, inv] : invitations_)
+    {
+        if (inv_id != excluded_invitation_id &&
+            inv->is_pending() &&
+            inv->get_receiver() == username)
+        {
+            inv->reject();
+        }
+    }
+}
+
+void Tournament::reject_pending_invitations_for_team(int team_id)
+{
+    for (auto &[inv_id, inv] : invitations_)
+    {
+        (void)inv_id;
+        if (inv->is_pending() && inv->get_team_id() == team_id)
+        {
+            inv->reject();
+        }
+    }
+}
+
+void Tournament::reject_all_pending_invitations()
+{
+    for (auto &[inv_id, inv] : invitations_)
+    {
+        (void)inv_id;
+        if (inv->is_pending())
+        {
+            inv->reject();
+        }
+    }
+}
