@@ -1,0 +1,46 @@
+#ifndef CONSTANTS_HPP
+#define CONSTANTS_HPP
+
+#include <cstddef>
+
+namespace Constants
+{
+
+    inline constexpr int INITIAL_ID = 1;
+    inline constexpr std::size_t TEAM_CAPACITY = 3;
+    inline constexpr std::size_t STARTERS_COUNT = 2;
+    inline constexpr std::size_t MIN_CUP_PARTICIPANTS = 2;
+    inline constexpr std::size_t RPS_ROUNDS = 5;
+    inline constexpr std::size_t CUSTOM_MOVES_LENGTH = 5;
+
+    inline constexpr int WEIGHT_SPEED = 25;
+    inline constexpr int WEIGHT_STRENGTH = 15;
+    inline constexpr int WEIGHT_ACCURACY = 30;
+    inline constexpr int WEIGHT_STAMINA = 20;
+    inline constexpr int WEIGHT_EXPERIENCE = 10;
+
+    inline constexpr int STARTER_MULTIPLIER = 2;
+    inline constexpr int SUBSTITUTE_MULTIPLIER = 1;
+
+    inline constexpr std::size_t CSV_EXPECTED_COLUMNS = 8;
+    inline constexpr char CSV_DELIMITER = ',';
+
+    inline constexpr const char *RESP_OK = "OK";
+    inline constexpr const char *RESP_EMPTY = "Empty";
+    inline constexpr const char *RESP_NOT_FOUND = "Not Found";
+    inline constexpr const char *RESP_BAD_REQUEST = "Bad Request";
+    inline constexpr const char *RESP_PERMISSION_DENIED = "Permission Denied";
+
+    inline constexpr const char *ROLE_ADMIN = "admin";
+    inline constexpr const char *ROLE_PLAYER = "player";
+
+    inline constexpr const char *GAME_FOOTBALL = "football";
+    inline constexpr const char *GAME_RPS = "rps";
+
+    inline constexpr const char *FLAG_YES = "yes";
+    inline constexpr const char *FLAG_NO = "no";
+    inline constexpr const char *EMPTY_FIELD = "-";
+
+}
+
+#endif
