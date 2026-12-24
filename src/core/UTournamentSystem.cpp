@@ -267,6 +267,33 @@ void UTournamentSystem::set_lineup(
         FootballLineup{starter1, starter2, substitute});
 }
 
+void UTournamentSystem::set_strategy(int cup_id, RpsStrategyConfig config)
+{
+    ensure_player();
+
+    Cup &cup = find_cup(cup_id);
+
+    if (cup.get_game_type() != GameType::RPS)
+    {
+        throw BadRequestException();
+    }
+
+    RpsCup &rps_cup = static_cast<RpsCup &>(cup);
+    const std::string &username = current_user_->get_username();
+
+    if (!rps_cup.has_player_registered(username))
+    {
+        throw PermissionDeniedException();
+    }
+
+    if (rps_cup.is_terminal() || rps_cup.is_player_eliminated(username))
+    {
+        throw BadRequestException();
+    }
+
+    rps_cup.set_strategy(username, std::move(config));
+}
+
 void UTournamentSystem::register_football_team(
     Tournament &tournament,
     FootballCup &cup,

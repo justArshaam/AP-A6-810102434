@@ -6,6 +6,7 @@
 #include "cli/CommandParser.hpp"
 #include "core/Constants.hpp"
 #include "exceptions/Exceptions.hpp"
+#include "strategies/RpsStrategy.hpp"
 
 CommandHandler::CommandHandler(UTournamentSystem &system)
     : system_(system)
@@ -35,6 +36,8 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_register;
     handlers_[{Constants::METHOD_POST, Constants::CMD_LINEUP}] =
         &CommandHandler::handle_lineup;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_SET_STRATEGY}] =
+        &CommandHandler::handle_set_strategy;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -162,5 +165,34 @@ std::string CommandHandler::handle_lineup(const CommandRequest &request)
 
     auto [starter1, starter2] = parse_starters(starters_raw);
     system_.set_lineup(match_id, starter1, starter2, substitute);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_set_strategy(const CommandRequest &request)
+{
+    int cup_id = request.require_positive_int(Constants::ARG_CUP);
+    const std::string &strategy_raw = request.require_arg(Constants::ARG_STRATEGY);
+
+    std::optional<RpsStrategyType> strategy_type =
+        RpsStrategyFactory::parse_type(strategy_raw);
+    if (!strategy_type.has_value())
+    {
+        throw BadRequestException();
+    }
+
+    RpsStrategyConfig config;
+    config.type = *strategy_type;
+
+    if (config.type == RpsStrategyType::CUSTOM)
+    {
+        const std::string &moves = request.require_arg(Constants::ARG_MOVES);
+        if (!RpsStrategyFactory::is_valid_custom_moves(moves))
+        {
+            throw BadRequestException();
+        }
+        config.custom_moves = moves;
+    }
+
+    system_.set_strategy(cup_id, std::move(config));
     return Constants::RESP_OK;
 }

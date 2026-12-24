@@ -34,6 +34,7 @@ private:
     std::string handle_reject_invitation(const CommandRequest &request);
     std::string handle_register(const CommandRequest &request);
     std::string handle_lineup(const CommandRequest &request);
+    std::string handle_set_strategy(const CommandRequest &request);
 
     UTournamentSystem &system_;
     std::map<CommandKey, HandlerFunc> handlers_;

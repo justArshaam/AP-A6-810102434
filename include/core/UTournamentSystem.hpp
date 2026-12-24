@@ -15,6 +15,7 @@
 #include "models/Team.hpp"
 #include "models/Tournament.hpp"
 #include "models/User.hpp"
+#include "strategies/RpsStrategy.hpp"
 
 class UTournamentSystem
 {
@@ -38,6 +39,7 @@ public:
         const std::string &starter1,
         const std::string &starter2,
         const std::string &substitute);
+    void set_strategy(int cup_id, RpsStrategyConfig config);
 
 private:
     void ensure_logged_in() const;
