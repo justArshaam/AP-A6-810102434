@@ -57,6 +57,7 @@ namespace Constants
     inline constexpr const char *CMD_ACCEPT_INVITATION = "accept_invitation";
     inline constexpr const char *CMD_REJECT_INVITATION = "reject_invitation";
     inline constexpr const char *CMD_REGISTER = "register";
+    inline constexpr const char *CMD_LINEUP = "lineup";
 
     inline constexpr const char *ARG_USERNAME = "username";
     inline constexpr const char *ARG_PASSWORD = "password";
@@ -68,6 +69,9 @@ namespace Constants
     inline constexpr const char *ARG_USER = "user";
     inline constexpr const char *ARG_INVITATION = "invitation";
     inline constexpr const char *ARG_CUP = "cup";
+    inline constexpr const char *ARG_MATCH = "match";
+    inline constexpr const char *ARG_STARTERS = "starters";
+    inline constexpr const char *ARG_SUBSTITUTE = "substitute";
 
     inline constexpr const char *STRATEGY_ROCK_N_ROLL = "ROCK_N_ROLL";
     inline constexpr const char *STRATEGY_ALWAYS_ROCK = "ALWAYS_ROCK";

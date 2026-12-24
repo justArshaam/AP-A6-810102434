@@ -1,5 +1,8 @@
 #include "cli/CommandHandler.hpp"
 
+#include <cstddef>
+#include <utility>
+
 #include "cli/CommandParser.hpp"
 #include "core/Constants.hpp"
 #include "exceptions/Exceptions.hpp"
@@ -30,6 +33,8 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_reject_invitation;
     handlers_[{Constants::METHOD_POST, Constants::CMD_REGISTER}] =
         &CommandHandler::handle_register;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_LINEUP}] =
+        &CommandHandler::handle_lineup;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -56,6 +61,28 @@ std::optional<std::string> CommandHandler::execute_line(const std::string &line)
     {
         return ex.what();
     }
+}
+
+std::pair<std::string, std::string> CommandHandler::parse_starters(const std::string &raw)
+{
+    std::size_t comma_pos = raw.find(Constants::CSV_DELIMITER);
+    if (comma_pos == std::string::npos)
+    {
+        throw BadRequestException();
+    }
+    if (raw.find(Constants::CSV_DELIMITER, comma_pos + 1) != std::string::npos)
+    {
+        throw BadRequestException();
+    }
+
+    std::string starter1 = raw.substr(0, comma_pos);
+    std::string starter2 = raw.substr(comma_pos + 1);
+    if (starter1.empty() || starter2.empty())
+    {
+        throw BadRequestException();
+    }
+
+    return {std::move(starter1), std::move(starter2)};
 }
 
 std::string CommandHandler::handle_login(const CommandRequest &request)
@@ -124,5 +151,16 @@ std::string CommandHandler::handle_register(const CommandRequest &request)
     int cup_id = request.require_positive_int(Constants::ARG_CUP);
     std::optional<int> team_id = request.get_optional_positive_int(Constants::ARG_TEAM);
     system_.register_in_cup(cup_id, team_id);
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_lineup(const CommandRequest &request)
+{
+    int match_id = request.require_positive_int(Constants::ARG_MATCH);
+    const std::string &starters_raw = request.require_arg(Constants::ARG_STARTERS);
+    const std::string &substitute = request.require_arg(Constants::ARG_SUBSTITUTE);
+
+    auto [starter1, starter2] = parse_starters(starters_raw);
+    system_.set_lineup(match_id, starter1, starter2, substitute);
     return Constants::RESP_OK;
 }

@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "exceptions/Exceptions.hpp"
+#include "models/FootballMatch.hpp"
 
 UTournamentSystem::UTournamentSystem(std::unordered_map<std::string, User> users)
     : users_(std::move(users)),
@@ -219,6 +220,51 @@ void UTournamentSystem::register_in_cup(int cup_id, std::optional<int> team_id)
     {
         register_rps_player(tournament, static_cast<RpsCup &>(cup));
     }
+}
+
+void UTournamentSystem::set_lineup(
+    int match_id,
+    const std::string &starter1,
+    const std::string &starter2,
+    const std::string &substitute)
+{
+    ensure_player();
+
+    Match &match = find_match(match_id);
+    find_user(starter1);
+    find_user(starter2);
+    find_user(substitute);
+
+    if (match.get_game_type() != GameType::FOOTBALL)
+    {
+        throw BadRequestException();
+    }
+
+    FootballMatch &football_match = static_cast<FootballMatch &>(match);
+    Team *team = football_match.find_team_by_captain(current_user_->get_username());
+    if (team == nullptr)
+    {
+        throw PermissionDeniedException();
+    }
+
+    if (!football_match.is_pending())
+    {
+        throw BadRequestException();
+    }
+
+    if (starter1 == starter2 ||
+        starter1 == substitute ||
+        starter2 == substitute ||
+        !team->has_member(starter1) ||
+        !team->has_member(starter2) ||
+        !team->has_member(substitute))
+    {
+        throw BadRequestException();
+    }
+
+    football_match.set_lineup(
+        team->get_id(),
+        FootballLineup{starter1, starter2, substitute});
 }
 
 void UTournamentSystem::register_football_team(

@@ -33,6 +33,11 @@ public:
     void accept_invitation(int invitation_id);
     void reject_invitation(int invitation_id);
     void register_in_cup(int cup_id, std::optional<int> team_id);
+    void set_lineup(
+        int match_id,
+        const std::string &starter1,
+        const std::string &starter2,
+        const std::string &substitute);
 
 private:
     void ensure_logged_in() const;

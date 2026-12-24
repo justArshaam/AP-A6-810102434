@@ -22,6 +22,8 @@ private:
 
     void register_commands();
 
+    static std::pair<std::string, std::string> parse_starters(const std::string &raw);
+
     std::string handle_login(const CommandRequest &request);
     std::string handle_logout(const CommandRequest &request);
     std::string handle_create_tournament(const CommandRequest &request);
@@ -31,6 +33,7 @@ private:
     std::string handle_accept_invitation(const CommandRequest &request);
     std::string handle_reject_invitation(const CommandRequest &request);
     std::string handle_register(const CommandRequest &request);
+    std::string handle_lineup(const CommandRequest &request);
 
     UTournamentSystem &system_;
     std::map<CommandKey, HandlerFunc> handlers_;
