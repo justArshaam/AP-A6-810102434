@@ -40,6 +40,7 @@ public:
         const std::string &starter2,
         const std::string &substitute);
     void set_strategy(int cup_id, RpsStrategyConfig config);
+    void start_match(int match_id);
 
 private:
     void ensure_logged_in() const;

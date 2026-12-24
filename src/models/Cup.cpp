@@ -64,9 +64,53 @@ std::vector<Match *> Cup::start(
     return create_initial_matches(id_generator, users);
 }
 
+Match *Cup::handle_match_finished(
+    const Match &finished_match,
+    IdGenerator &id_generator,
+    const std::unordered_map<std::string, User> &users)
+{
+    on_match_completed(finished_match);
+
+    int level = finished_match.get_level();
+    if (level == total_levels_)
+    {
+        set_champion(extract_champion(finished_match));
+        set_state(CupState::FINISHED);
+        return nullptr;
+    }
+
+    int pos = finished_match.get_bracket_pos();
+    int left_pos = (pos % 2 == 1) ? pos : (pos - 1);
+    int right_pos = left_pos + 1;
+    int sibling_pos = (pos == left_pos) ? right_pos : left_pos;
+
+    Match *sibling = find_match_at(level, sibling_pos);
+    if (sibling == nullptr || !sibling->is_finished())
+    {
+        return nullptr;
+    }
+
+    Match *left_match = find_match_at(level, left_pos);
+    Match *right_match = find_match_at(level, right_pos);
+    int next_pos = (left_pos + 1) / 2;
+
+    return create_next_match(
+        *left_match,
+        *right_match,
+        level + 1,
+        next_pos,
+        id_generator,
+        users);
+}
+
 const std::vector<std::unique_ptr<Match>> &Cup::get_matches() const
 {
     return matches_;
+}
+
+void Cup::on_match_completed(const Match &finished_match)
+{
+    (void)finished_match;
 }
 
 void Cup::set_state(CupState state)

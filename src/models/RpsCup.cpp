@@ -105,3 +105,42 @@ std::vector<Match *> RpsCup::create_initial_matches(
 
     return created;
 }
+
+void RpsCup::on_match_completed(const Match &finished_match)
+{
+    const auto &rps_match = static_cast<const RpsMatch &>(finished_match);
+    mark_player_eliminated(rps_match.get_loser_player());
+}
+
+std::string RpsCup::extract_champion(const Match &final_match) const
+{
+    const auto &rps_match = static_cast<const RpsMatch &>(final_match);
+    return rps_match.get_winner_player();
+}
+
+Match *RpsCup::create_next_match(
+    const Match &left_match,
+    const Match &right_match,
+    int next_level,
+    int next_bracket_pos,
+    IdGenerator &id_generator,
+    const std::unordered_map<std::string, User> &users)
+{
+    (void)users;
+    const auto &left_rps = static_cast<const RpsMatch &>(left_match);
+    const auto &right_rps = static_cast<const RpsMatch &>(right_match);
+    int match_id = id_generator.next();
+
+    auto match = std::make_unique<RpsMatch>(
+        match_id,
+        get_id(),
+        get_tournament_id(),
+        next_level,
+        next_bracket_pos,
+        left_rps.get_winner_player(),
+        left_rps.get_winner_entry_number(),
+        right_rps.get_winner_player(),
+        right_rps.get_winner_entry_number(),
+        strategies_);
+    return add_match(std::move(match));
+}

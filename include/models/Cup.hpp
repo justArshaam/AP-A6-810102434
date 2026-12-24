@@ -38,6 +38,11 @@ public:
         IdGenerator &id_generator,
         const std::unordered_map<std::string, User> &users);
 
+    Match *handle_match_finished(
+        const Match &finished_match,
+        IdGenerator &id_generator,
+        const std::unordered_map<std::string, User> &users);
+
     const std::vector<std::unique_ptr<Match>> &get_matches() const;
 
     virtual GameType get_game_type() const = 0;
@@ -48,6 +53,15 @@ public:
 protected:
     virtual void trim_participants(std::size_t target_size) = 0;
     virtual std::vector<Match *> create_initial_matches(
+        IdGenerator &id_generator,
+        const std::unordered_map<std::string, User> &users) = 0;
+    virtual void on_match_completed(const Match &finished_match);
+    virtual std::string extract_champion(const Match &final_match) const = 0;
+    virtual Match *create_next_match(
+        const Match &left_match,
+        const Match &right_match,
+        int next_level,
+        int next_bracket_pos,
         IdGenerator &id_generator,
         const std::unordered_map<std::string, User> &users) = 0;
 

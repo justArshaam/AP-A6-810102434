@@ -28,6 +28,14 @@ protected:
     std::vector<Match *> create_initial_matches(
         IdGenerator &id_generator,
         const std::unordered_map<std::string, User> &users) override;
+    std::string extract_champion(const Match &final_match) const override;
+    Match *create_next_match(
+        const Match &left_match,
+        const Match &right_match,
+        int next_level,
+        int next_bracket_pos,
+        IdGenerator &id_generator,
+        const std::unordered_map<std::string, User> &users) override;
 
 private:
     std::vector<Team *> registered_teams_;

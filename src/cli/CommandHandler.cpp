@@ -38,6 +38,8 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_lineup;
     handlers_[{Constants::METHOD_POST, Constants::CMD_SET_STRATEGY}] =
         &CommandHandler::handle_set_strategy;
+    handlers_[{Constants::METHOD_POST, Constants::CMD_START_MATCH}] =
+        &CommandHandler::handle_start_match;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -194,5 +196,12 @@ std::string CommandHandler::handle_set_strategy(const CommandRequest &request)
     }
 
     system_.set_strategy(cup_id, std::move(config));
+    return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_start_match(const CommandRequest &request)
+{
+    int match_id = request.require_positive_int(Constants::ARG_MATCH);
+    system_.start_match(match_id);
     return Constants::RESP_OK;
 }

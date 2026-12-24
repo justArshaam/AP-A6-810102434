@@ -59,6 +59,7 @@ namespace Constants
     inline constexpr const char *CMD_REGISTER = "register";
     inline constexpr const char *CMD_LINEUP = "lineup";
     inline constexpr const char *CMD_SET_STRATEGY = "set_strategy";
+    inline constexpr const char *CMD_START_MATCH = "start_match";
 
     inline constexpr const char *ARG_USERNAME = "username";
     inline constexpr const char *ARG_PASSWORD = "password";

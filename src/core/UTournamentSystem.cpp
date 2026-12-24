@@ -294,6 +294,29 @@ void UTournamentSystem::set_strategy(int cup_id, RpsStrategyConfig config)
     rps_cup.set_strategy(username, std::move(config));
 }
 
+void UTournamentSystem::start_match(int match_id)
+{
+    ensure_admin();
+
+    Match &match = find_match(match_id);
+    if (!match.is_pending())
+    {
+        throw BadRequestException();
+    }
+
+    match.play();
+
+    Cup &cup = find_cup(match.get_cup_id());
+    Match *next_match = cup.handle_match_finished(match, id_generator_, users_);
+    if (next_match != nullptr)
+    {
+        matches_by_id_[next_match->get_id()] = next_match;
+    }
+
+    Tournament &tournament = find_tournament(cup.get_tournament_id());
+    tournament.update_finished_state();
+}
+
 void UTournamentSystem::register_football_team(
     Tournament &tournament,
     FootballCup &cup,

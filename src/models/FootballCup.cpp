@@ -115,3 +115,35 @@ std::vector<Match *> FootballCup::create_initial_matches(
 
     return created;
 }
+
+std::string FootballCup::extract_champion(const Match &final_match) const
+{
+    const auto &football_match = static_cast<const FootballMatch &>(final_match);
+    return football_match.get_winner_team()->get_name();
+}
+
+Match *FootballCup::create_next_match(
+    const Match &left_match,
+    const Match &right_match,
+    int next_level,
+    int next_bracket_pos,
+    IdGenerator &id_generator,
+    const std::unordered_map<std::string, User> &users)
+{
+    const auto &left_fb = static_cast<const FootballMatch &>(left_match);
+    const auto &right_fb = static_cast<const FootballMatch &>(right_match);
+    int match_id = id_generator.next();
+
+    auto match = std::make_unique<FootballMatch>(
+        match_id,
+        get_id(),
+        get_tournament_id(),
+        next_level,
+        next_bracket_pos,
+        left_fb.get_winner_team(),
+        left_fb.get_winner_entry_number(),
+        right_fb.get_winner_team(),
+        right_fb.get_winner_entry_number(),
+        users);
+    return add_match(std::move(match));
+}
