@@ -366,6 +366,51 @@ std::vector<ParticipantInfo> UTournamentSystem::get_participants(int cup_id) con
     return cup.get_participants_info();
 }
 
+std::vector<const Team *> UTournamentSystem::get_teams(int tournament_id) const
+{
+    ensure_logged_in();
+
+    const Tournament &tournament = find_tournament(tournament_id);
+    std::vector<const Team *> result;
+    result.reserve(tournament.get_teams().size());
+
+    for (const auto &[id, team] : tournament.get_teams())
+    {
+        (void)id;
+        result.push_back(team.get());
+    }
+
+    return result;
+}
+
+std::vector<InvitationInfo> UTournamentSystem::get_invitations(int tournament_id) const
+{
+    ensure_player();
+
+    const Tournament &tournament = find_tournament(tournament_id);
+    const std::string &username = current_user_->get_username();
+    std::vector<InvitationInfo> result;
+
+    for (const auto &[id, invitation] : tournament.get_invitations())
+    {
+        (void)id;
+        if (!invitation->is_pending() || invitation->get_receiver() != username)
+        {
+            continue;
+        }
+
+        const Team *team = tournament.find_team(invitation->get_team_id());
+        result.push_back(InvitationInfo{
+            invitation->get_id(),
+            team->get_id(),
+            team->get_name(),
+            team->get_captain(),
+            invitation->get_state()});
+    }
+
+    return result;
+}
+
 bool UTournamentSystem::is_player_participating_in_tournament(
     const Tournament &tournament,
     const std::string &username)

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/IdGenerator.hpp"
+#include "core/Types.hpp"
 #include "models/Cup.hpp"
 #include "models/Invitation.hpp"
 #include "models/Match.hpp"
@@ -17,6 +18,15 @@
 #include "models/Tournament.hpp"
 #include "models/User.hpp"
 #include "strategies/RpsStrategy.hpp"
+
+struct InvitationInfo
+{
+    int invitation_id;
+    int team_id;
+    std::string team_name;
+    std::string captain;
+    InvitationState state;
+};
 
 class UTournamentSystem
 {
@@ -46,6 +56,8 @@ public:
     std::vector<const Tournament *> get_tournaments(bool mine_only) const;
     std::vector<const Cup *> get_cups(int tournament_id) const;
     std::vector<ParticipantInfo> get_participants(int cup_id) const;
+    std::vector<const Team *> get_teams(int tournament_id) const;
+    std::vector<InvitationInfo> get_invitations(int tournament_id) const;
 
 private:
     void ensure_logged_in() const;

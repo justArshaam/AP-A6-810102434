@@ -49,6 +49,10 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_get_cups;
     handlers_[{Constants::METHOD_GET, Constants::CMD_PARTICIPANTS}] =
         &CommandHandler::handle_get_participants;
+    handlers_[{Constants::METHOD_GET, Constants::CMD_TEAMS}] =
+        &CommandHandler::handle_get_teams;
+    handlers_[{Constants::METHOD_GET, Constants::CMD_INVITATIONS}] =
+        &CommandHandler::handle_get_invitations;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -294,6 +298,48 @@ std::string CommandHandler::handle_get_participants(const CommandRequest &reques
     for (const ParticipantInfo &info : participants)
     {
         lines.push_back(std::to_string(info.entry_number) + " " + info.name);
+    }
+
+    return join_lines(lines);
+}
+
+std::string CommandHandler::handle_get_teams(const CommandRequest &request)
+{
+    int tournament_id = request.require_positive_int(Constants::ARG_TOURNAMENT);
+    std::vector<const Team *> teams = system_.get_teams(tournament_id);
+
+    std::vector<std::string> lines;
+    lines.reserve(teams.size());
+
+    for (const Team *team : teams)
+    {
+        lines.push_back(
+            std::to_string(team->get_id()) + " " +
+            team->get_name() + " " +
+            team->get_captain() + " " +
+            team->format_members() + " " +
+            (team->is_registered() ? Constants::FLAG_YES : Constants::FLAG_NO));
+    }
+
+    return join_lines(lines);
+}
+
+std::string CommandHandler::handle_get_invitations(const CommandRequest &request)
+{
+    int tournament_id = request.require_positive_int(Constants::ARG_TOURNAMENT);
+    std::vector<InvitationInfo> invitations = system_.get_invitations(tournament_id);
+
+    std::vector<std::string> lines;
+    lines.reserve(invitations.size());
+
+    for (const InvitationInfo &info : invitations)
+    {
+        lines.push_back(
+            std::to_string(info.invitation_id) + " " +
+            std::to_string(info.team_id) + " " +
+            info.team_name + " " +
+            info.captain + " " +
+            to_string(info.state));
     }
 
     return join_lines(lines);
