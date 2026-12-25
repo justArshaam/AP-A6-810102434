@@ -1,5 +1,6 @@
 #include "core/UTournamentSystem.hpp"
 
+#include <algorithm>
 #include <utility>
 #include <vector>
 
@@ -316,6 +317,67 @@ void UTournamentSystem::start_match(int match_id)
     }
 
     tournament.update_finished_state();
+}
+
+std::vector<const Tournament *> UTournamentSystem::get_tournaments(bool mine_only) const
+{
+    ensure_logged_in();
+
+    std::vector<const Tournament *> result;
+    bool filter_for_player = mine_only && current_user_->is_player();
+    const std::string &username = current_user_->get_username();
+
+    for (const auto &[id, tournament] : tournaments_)
+    {
+        (void)id;
+        if (!filter_for_player || is_player_participating_in_tournament(*tournament, username))
+        {
+            result.push_back(tournament.get());
+        }
+    }
+
+    return result;
+}
+
+std::vector<const Cup *> UTournamentSystem::get_cups(int tournament_id) const
+{
+    ensure_logged_in();
+
+    const Tournament &tournament = find_tournament(tournament_id);
+    std::vector<const Cup *> result;
+    result.reserve(tournament.get_cups().size());
+
+    for (const auto &cup : tournament.get_cups())
+    {
+        result.push_back(cup.get());
+    }
+
+    std::sort(result.begin(), result.end(), [](const Cup *a, const Cup *b)
+              { return a->get_id() < b->get_id(); });
+
+    return result;
+}
+
+std::vector<ParticipantInfo> UTournamentSystem::get_participants(int cup_id) const
+{
+    ensure_admin();
+
+    const Cup &cup = find_cup(cup_id);
+    return cup.get_participants_info();
+}
+
+bool UTournamentSystem::is_player_participating_in_tournament(
+    const Tournament &tournament,
+    const std::string &username)
+{
+    for (const auto &cup : tournament.get_cups())
+    {
+        if (cup->has_player_registered(username))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void UTournamentSystem::register_football_team(

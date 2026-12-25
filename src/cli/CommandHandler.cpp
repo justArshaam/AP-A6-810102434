@@ -2,9 +2,11 @@
 
 #include <cstddef>
 #include <utility>
+#include <vector>
 
 #include "cli/CommandParser.hpp"
 #include "core/Constants.hpp"
+#include "core/Types.hpp"
 #include "exceptions/Exceptions.hpp"
 #include "strategies/RpsStrategy.hpp"
 
@@ -40,6 +42,13 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_set_strategy;
     handlers_[{Constants::METHOD_POST, Constants::CMD_START_MATCH}] =
         &CommandHandler::handle_start_match;
+
+    handlers_[{Constants::METHOD_GET, Constants::CMD_TOURNAMENTS}] =
+        &CommandHandler::handle_get_tournaments;
+    handlers_[{Constants::METHOD_GET, Constants::CMD_CUPS}] =
+        &CommandHandler::handle_get_cups;
+    handlers_[{Constants::METHOD_GET, Constants::CMD_PARTICIPANTS}] =
+        &CommandHandler::handle_get_participants;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -88,6 +97,25 @@ std::pair<std::string, std::string> CommandHandler::parse_starters(const std::st
     }
 
     return {std::move(starter1), std::move(starter2)};
+}
+
+std::string CommandHandler::join_lines(const std::vector<std::string> &lines)
+{
+    if (lines.empty())
+    {
+        return Constants::RESP_EMPTY;
+    }
+
+    std::string result;
+    for (std::size_t i = 0; i < lines.size(); ++i)
+    {
+        if (i > 0)
+        {
+            result.push_back('\n');
+        }
+        result += lines[i];
+    }
+    return result;
 }
 
 std::string CommandHandler::handle_login(const CommandRequest &request)
@@ -204,4 +232,69 @@ std::string CommandHandler::handle_start_match(const CommandRequest &request)
     int match_id = request.require_positive_int(Constants::ARG_MATCH);
     system_.start_match(match_id);
     return Constants::RESP_OK;
+}
+
+std::string CommandHandler::handle_get_tournaments(const CommandRequest &request)
+{
+    bool mine_only = false;
+    if (auto mine = request.get_optional_arg(Constants::ARG_MINE); mine.has_value())
+    {
+        if (*mine != Constants::FLAG_YES)
+        {
+            throw BadRequestException();
+        }
+        mine_only = true;
+    }
+
+    std::vector<const Tournament *> tournaments = system_.get_tournaments(mine_only);
+    std::vector<std::string> lines;
+    lines.reserve(tournaments.size());
+
+    for (const Tournament *tournament : tournaments)
+    {
+        lines.push_back(
+            std::to_string(tournament->get_id()) + " " +
+            tournament->get_name() + " " +
+            to_string(tournament->get_state()) + " " +
+            tournament->format_cups());
+    }
+
+    return join_lines(lines);
+}
+
+std::string CommandHandler::handle_get_cups(const CommandRequest &request)
+{
+    int tournament_id = request.require_positive_int(Constants::ARG_TOURNAMENT);
+    std::vector<const Cup *> cups = system_.get_cups(tournament_id);
+
+    std::vector<std::string> lines;
+    lines.reserve(cups.size());
+
+    for (const Cup *cup : cups)
+    {
+        lines.push_back(
+            std::to_string(cup->get_id()) + " " +
+            to_string(cup->get_game_type()) + " " +
+            to_string(cup->get_state()) + " " +
+            std::to_string(cup->get_participant_count()) + " " +
+            cup->get_champion_display());
+    }
+
+    return join_lines(lines);
+}
+
+std::string CommandHandler::handle_get_participants(const CommandRequest &request)
+{
+    int cup_id = request.require_positive_int(Constants::ARG_CUP);
+    std::vector<ParticipantInfo> participants = system_.get_participants(cup_id);
+
+    std::vector<std::string> lines;
+    lines.reserve(participants.size());
+
+    for (const ParticipantInfo &info : participants)
+    {
+        lines.push_back(std::to_string(info.entry_number) + " " + info.name);
+    }
+
+    return join_lines(lines);
 }

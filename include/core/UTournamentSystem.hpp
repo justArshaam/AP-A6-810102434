@@ -7,6 +7,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "core/IdGenerator.hpp"
 #include "models/Cup.hpp"
@@ -42,11 +43,19 @@ public:
     void set_strategy(int tournament_id, RpsStrategyConfig config);
     void start_match(int match_id);
 
+    std::vector<const Tournament *> get_tournaments(bool mine_only) const;
+    std::vector<const Cup *> get_cups(int tournament_id) const;
+    std::vector<ParticipantInfo> get_participants(int cup_id) const;
+
 private:
     void ensure_logged_in() const;
     void ensure_logged_out() const;
     void ensure_admin() const;
     void ensure_player() const;
+
+    static bool is_player_participating_in_tournament(
+        const Tournament &tournament,
+        const std::string &username);
 
     void register_football_team(
         Tournament &tournament,

@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "cli/CommandRequest.hpp"
 #include "core/UTournamentSystem.hpp"
@@ -23,6 +24,7 @@ private:
     void register_commands();
 
     static std::pair<std::string, std::string> parse_starters(const std::string &raw);
+    static std::string join_lines(const std::vector<std::string> &lines);
 
     std::string handle_login(const CommandRequest &request);
     std::string handle_logout(const CommandRequest &request);
@@ -36,6 +38,10 @@ private:
     std::string handle_lineup(const CommandRequest &request);
     std::string handle_set_strategy(const CommandRequest &request);
     std::string handle_start_match(const CommandRequest &request);
+
+    std::string handle_get_tournaments(const CommandRequest &request);
+    std::string handle_get_cups(const CommandRequest &request);
+    std::string handle_get_participants(const CommandRequest &request);
 
     UTournamentSystem &system_;
     std::map<CommandKey, HandlerFunc> handlers_;

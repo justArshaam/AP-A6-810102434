@@ -60,6 +60,9 @@ namespace Constants
     inline constexpr const char *CMD_LINEUP = "lineup";
     inline constexpr const char *CMD_SET_STRATEGY = "set_strategy";
     inline constexpr const char *CMD_START_MATCH = "start_match";
+    inline constexpr const char *CMD_TOURNAMENTS = "tournaments";
+    inline constexpr const char *CMD_CUPS = "cups";
+    inline constexpr const char *CMD_PARTICIPANTS = "participants";
 
     inline constexpr const char *ARG_USERNAME = "username";
     inline constexpr const char *ARG_PASSWORD = "password";
@@ -76,6 +79,7 @@ namespace Constants
     inline constexpr const char *ARG_SUBSTITUTE = "substitute";
     inline constexpr const char *ARG_STRATEGY = "strategy";
     inline constexpr const char *ARG_MOVES = "moves";
+    inline constexpr const char *ARG_MINE = "mine";
 
     inline constexpr const char *STRATEGY_ROCK_N_ROLL = "ROCK_N_ROLL";
     inline constexpr const char *STRATEGY_ALWAYS_ROCK = "ALWAYS_ROCK";
