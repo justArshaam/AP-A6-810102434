@@ -44,6 +44,8 @@ private:
     std::string handle_get_participants(const CommandRequest &request);
     std::string handle_get_teams(const CommandRequest &request);
     std::string handle_get_invitations(const CommandRequest &request);
+    std::string handle_get_matches(const CommandRequest &request);
+    std::string handle_get_result(const CommandRequest &request);
 
     UTournamentSystem &system_;
     std::map<CommandKey, HandlerFunc> handlers_;

@@ -411,6 +411,45 @@ std::vector<InvitationInfo> UTournamentSystem::get_invitations(int tournament_id
     return result;
 }
 
+std::vector<const Match *> UTournamentSystem::get_matches(int cup_id) const
+{
+    ensure_logged_in();
+
+    const Cup &cup = find_cup(cup_id);
+    std::vector<const Match *> result;
+    result.reserve(cup.get_matches().size());
+
+    for (const auto &match : cup.get_matches())
+    {
+        result.push_back(match.get());
+    }
+
+    std::sort(result.begin(), result.end(), [](const Match *a, const Match *b)
+              {
+        if (a->get_level() != b->get_level()) {
+            return a->get_level() < b->get_level();
+        }
+        if (a->get_bracket_pos() != b->get_bracket_pos()) {
+            return a->get_bracket_pos() < b->get_bracket_pos();
+        }
+        return a->get_id() < b->get_id(); });
+
+    return result;
+}
+
+const Match *UTournamentSystem::get_match_result(int match_id) const
+{
+    ensure_logged_in();
+
+    const Match &match = find_match(match_id);
+    if (!match.is_finished())
+    {
+        return nullptr;
+    }
+
+    return &match;
+}
+
 bool UTournamentSystem::is_player_participating_in_tournament(
     const Tournament &tournament,
     const std::string &username)

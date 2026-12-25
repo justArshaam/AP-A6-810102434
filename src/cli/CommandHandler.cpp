@@ -53,6 +53,10 @@ void CommandHandler::register_commands()
         &CommandHandler::handle_get_teams;
     handlers_[{Constants::METHOD_GET, Constants::CMD_INVITATIONS}] =
         &CommandHandler::handle_get_invitations;
+    handlers_[{Constants::METHOD_GET, Constants::CMD_MATCHES}] =
+        &CommandHandler::handle_get_matches;
+    handlers_[{Constants::METHOD_GET, Constants::CMD_RESULT}] =
+        &CommandHandler::handle_get_result;
 }
 
 std::optional<std::string> CommandHandler::execute_line(const std::string &line)
@@ -343,4 +347,43 @@ std::string CommandHandler::handle_get_invitations(const CommandRequest &request
     }
 
     return join_lines(lines);
+}
+
+std::string CommandHandler::handle_get_matches(const CommandRequest &request)
+{
+    int cup_id = request.require_positive_int(Constants::ARG_CUP);
+    std::vector<const Match *> matches = system_.get_matches(cup_id);
+
+    std::vector<std::string> lines;
+    lines.reserve(matches.size());
+
+    for (const Match *match : matches)
+    {
+        lines.push_back(
+            std::to_string(match->get_id()) + " " +
+            std::to_string(match->get_level()) + " " +
+            std::to_string(match->get_bracket_pos()) + " " +
+            match->get_left_display() + " " +
+            match->get_right_display() + " " +
+            to_string(match->get_state()));
+    }
+
+    return join_lines(lines);
+}
+
+std::string CommandHandler::handle_get_result(const CommandRequest &request)
+{
+    int match_id = request.require_positive_int(Constants::ARG_MATCH);
+    const Match *match = system_.get_match_result(match_id);
+
+    if (match == nullptr)
+    {
+        return Constants::RESP_EMPTY;
+    }
+
+    return std::to_string(match->get_id()) + " " +
+           std::to_string(match->get_left_score()) + " " +
+           std::to_string(match->get_right_score()) + " " +
+           match->get_winner_display() + " " +
+           to_string(*match->get_decision());
 }

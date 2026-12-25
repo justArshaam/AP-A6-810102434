@@ -58,6 +58,8 @@ public:
     std::vector<ParticipantInfo> get_participants(int cup_id) const;
     std::vector<const Team *> get_teams(int tournament_id) const;
     std::vector<InvitationInfo> get_invitations(int tournament_id) const;
+    std::vector<const Match *> get_matches(int cup_id) const;
+    const Match *get_match_result(int match_id) const;
 
 private:
     void ensure_logged_in() const;
