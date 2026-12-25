@@ -267,31 +267,31 @@ void UTournamentSystem::set_lineup(
         FootballLineup{starter1, starter2, substitute});
 }
 
-void UTournamentSystem::set_strategy(int cup_id, RpsStrategyConfig config)
+void UTournamentSystem::set_strategy(int tournament_id, RpsStrategyConfig config)
 {
     ensure_player();
 
-    Cup &cup = find_cup(cup_id);
+    Tournament &tournament = find_tournament(tournament_id);
+    RpsCup *rps_cup = tournament.get_rps_cup();
 
-    if (cup.get_game_type() != GameType::RPS)
+    if (rps_cup == nullptr)
     {
         throw BadRequestException();
     }
 
-    RpsCup &rps_cup = static_cast<RpsCup &>(cup);
     const std::string &username = current_user_->get_username();
 
-    if (!rps_cup.has_player_registered(username))
+    if (!rps_cup->has_player_registered(username))
     {
-        throw PermissionDeniedException();
+        throw NotFoundException();
     }
 
-    if (rps_cup.is_terminal() || rps_cup.is_player_eliminated(username))
+    if (rps_cup->is_terminal() || rps_cup->is_player_eliminated(username))
     {
         throw BadRequestException();
     }
 
-    rps_cup.set_strategy(username, std::move(config));
+    rps_cup->set_strategy(username, std::move(config));
 }
 
 void UTournamentSystem::start_match(int match_id)
@@ -299,7 +299,9 @@ void UTournamentSystem::start_match(int match_id)
     ensure_admin();
 
     Match &match = find_match(match_id);
-    if (!match.is_pending())
+    Tournament &tournament = find_tournament(match.get_tournament_id());
+
+    if (tournament.get_state() != TournamentState::RUNNING || !match.is_pending())
     {
         throw BadRequestException();
     }
@@ -313,7 +315,6 @@ void UTournamentSystem::start_match(int match_id)
         matches_by_id_[next_match->get_id()] = next_match;
     }
 
-    Tournament &tournament = find_tournament(cup.get_tournament_id());
     tournament.update_finished_state();
 }
 

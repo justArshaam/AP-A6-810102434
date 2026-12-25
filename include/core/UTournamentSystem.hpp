@@ -39,7 +39,7 @@ public:
         const std::string &starter1,
         const std::string &starter2,
         const std::string &substitute);
-    void set_strategy(int cup_id, RpsStrategyConfig config);
+    void set_strategy(int tournament_id, RpsStrategyConfig config);
     void start_match(int match_id);
 
 private:

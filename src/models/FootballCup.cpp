@@ -1,6 +1,7 @@
 #include "models/FootballCup.hpp"
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "core/Constants.hpp"
@@ -119,7 +120,7 @@ std::vector<Match *> FootballCup::create_initial_matches(
 std::string FootballCup::extract_champion(const Match &final_match) const
 {
     const auto &football_match = static_cast<const FootballMatch &>(final_match);
-    return football_match.get_winner_team()->get_name();
+    return std::to_string(football_match.get_winner_team()->get_id());
 }
 
 Match *FootballCup::create_next_match(

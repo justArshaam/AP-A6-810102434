@@ -172,7 +172,7 @@ std::string CommandHandler::handle_lineup(const CommandRequest &request)
 
 std::string CommandHandler::handle_set_strategy(const CommandRequest &request)
 {
-    int cup_id = request.require_positive_int(Constants::ARG_CUP);
+    int tournament_id = request.require_positive_int(Constants::ARG_TOURNAMENT);
     const std::string &strategy_raw = request.require_arg(Constants::ARG_STRATEGY);
 
     std::optional<RpsStrategyType> strategy_type =
@@ -195,7 +195,7 @@ std::string CommandHandler::handle_set_strategy(const CommandRequest &request)
         config.custom_moves = moves;
     }
 
-    system_.set_strategy(cup_id, std::move(config));
+    system_.set_strategy(tournament_id, std::move(config));
     return Constants::RESP_OK;
 }
 
